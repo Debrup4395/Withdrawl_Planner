@@ -28,12 +28,12 @@ button.ghost{background:transparent;color:var(--acc)}details{margin-top:28px}sum
 .mbtns{display:flex;flex-wrap:wrap;gap:8px}button.mb{margin:0}#modes{margin-top:14px}#cwrap{margin-top:12px;max-width:260px}
 button.sm{padding:4px 10px;margin:0 0 0 6px;font-size:.82rem}
 button.sm.del{border-color:var(--neg);color:var(--neg)}
-#hist table{min-width:760px}#hist td input{width:auto;min-width:104px;padding:5px 7px}#hist td input[type=number]{min-width:84px;max-width:112px}
+#hist table{min-width:760px}#proj table{min-width:940px}#proj th{text-align:center}#proj th:first-child{text-align:left}#hist td input{width:auto;min-width:104px;padding:5px 7px}#hist td input[type=number]{min-width:84px;max-width:112px}
 tr.editing td{background:var(--accbg)}.tag{font-size:.75rem;color:var(--mute);margin-left:4px}
 .set{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:12px}.note{color:var(--mute);font-size:.85rem;margin-top:30px}
 </style></head><body><main>
 <h1>Withdrawal Planner</h1>
-<p class="sub">Motilal Oswal Midcap Fund · Debrup and Jayashree · FIFO cost, FY 2026-27 tax rules · v4</p>
+<p class="sub">Motilal Oswal Midcap Fund · Debrup and Jayashree · FIFO cost, FY 2026-27 tax rules · v6</p>
 <div class="card inputs">
  <div><label for="nav">Expected NAV today (₹)</label><input id="nav" type="number" step="0.0001"></div>
  <div><label for="amt">Amount needed today (₹)</label><input id="amt" type="number" step="500"></div>
@@ -45,6 +45,15 @@ tr.editing td{background:var(--accbg)}.tag{font-size:.75rem;color:var(--mute);ma
 <h2>Compare the options</h2><div class="card wrap" id="opts"></div>
 <h2>Where you stand at this NAV</h2><div class="card wrap" id="pos"></div>
 <h2>Withdrawal history</h2><div class="card" id="hist"></div>
+<h2>Next 10 years if SWP continues</h2>
+<div class="card"><div class="set">
+ <div><label for="pswp">Monthly SWP (₹)</label><input id="pswp" type="number" step="500" value="40000"></div>
+ <div><label for="pds">Debrup share % (Jayashree gets the rest)</label><input id="pds" type="number" step="1" value="47"></div>
+ <div><label for="pr1">Return case 1 (% a year)</label><input id="pr1" type="number" step="0.5" value="12"></div>
+ <div><label for="pr2">Return case 2 (% a year)</label><input id="pr2" type="number" step="0.5" value="15"></div>
+ <div><label for="pr3">Return case 3 (% a year)</label><input id="pr3" type="number" step="0.5" value="18"></div></div>
+ <p class="note" style="margin:12px 0 0">Starts from today's fund value at the expected NAV above. SWP is taken at the start of each month, return is steady, and tax and exit load are not included.</p></div>
+<div class="card wrap" id="proj" style="margin-top:12px"></div>
 <details class="card"><summary>Tax assumptions (edit if the rules change)</summary><div class="set">
  <div><label for="ex">LTCG exemption per person (₹)</label><input id="ex" type="number" value="125000"></div>
  <div><label for="ltr">LTCG rate %</label><input id="ltr" type="number" step="0.1" value="12.5"></div>
@@ -57,7 +66,7 @@ tr.editing td{background:var(--accbg)}.tag{font-size:.75rem;color:var(--mute);ma
 </main>
 <script>
 /* Your data. If this repo is public, anyone with the link can read these figures. */
-const DATA={"lots":[{"h":"Debrup","d":"2024-08-01","u":17898.23,"n":112.69},{"h":"Jayashree","d":"2024-09-25","u":1978.3035199076746,"n":121.31},{"h":"Jayashree","d":"2024-09-26","u":817.9550102249489,"n":122.25},{"h":"Jayashree","d":"2024-09-26","u":1145.1370143149284,"n":122.25},{"h":"Jayashree","d":"2024-09-27","u":1963.252617801047,"n":122.24},{"h":"Jayashree","d":"2024-09-30","u":5826.837164130787,"n":123.56},{"h":"Jayashree","d":"2024-10-01","u":1972.4500698610996,"n":121.67},{"h":"Jayashree","d":"2024-10-03","u":3988.8307155322864,"n":120.33},{"h":"Jayashree","d":"2024-10-03","u":82.18541957754582,"n":121.67},{"h":"Jayashree","d":"2024-10-04","u":831.0063990692263,"n":120.33},{"h":"Jayashree","d":"2024-10-07","u":418.2491216329262,"n":119.54},{"h":"Jayashree","d":"2024-10-08","u":164.0203395390798,"n":121.93},{"h":"Jayashree","d":"2024-10-09","u":325.1076973095993,"n":123.03},{"h":"Jayashree","d":"2024-10-09","u":162.55384865479965,"n":123.03}],"swp":[{"h":"Debrup","d":"2026-01-09","u":88.30801836806782,"n":113.24,"c":10000},{"h":"Debrup","d":"2026-02-02","u":94.74182851729039,"n":105.55,"c":10000},{"h":"Debrup","d":"2026-03-02","u":98.64851533984412,"n":101.37,"c":10000},{"h":"Debrup","d":"2026-04-01","u":104.58063166701527,"n":95.62,"c":10000},{"h":"Debrup","d":"2026-05-04","u":94.8856627763545,"n":105.39,"c":10000},{"h":"Debrup","d":"2026-06-01","u":95.30162965786714,"n":104.93,"c":10000},{"h":"Debrup","d":"2026-07-01","u":91.51642719868217,"n":109.27,"c":10000},{"h":"Debrup","d":"2026-08-03","u":85.03401360544218,"n":117.6,"c":10000},{"h":"Debrup","d":"2026-09-01","u":119.65130759651308,"n":120.45,"c":14412},{"h":"Debrup","d":"2026-09-23","u":34.087526791964656,"n":120.2786,"c":4100},{"h":"Debrup","d":"2026-10-01","u":127.30661531530737,"n":113.207,"c":14412},{"h":"Debrup","d":"2026-10-15","u":43.252146171493024,"n":115.6012,"c":5000},{"h":"Debrup","d":"2026-11-02","u":127.52819875710443,"n":113.0103,"c":14412},{"h":"Debrup","d":"2026-11-09","u":125.93527934124094,"n":119.1088,"c":15000},{"h":"Debrup","d":"2026-11-11","u":165.54920950252463,"n":120.81,"c":20000},{"h":"Debrup","d":"2026-11-12","u":161.7207083367025,"n":123.67,"c":20000},{"h":"Jayashree","d":"2026-01-19","u":134.21617752326412,"n":111.76,"c":15000},{"h":"Jayashree","d":"2026-02-02","u":142.11274277593557,"n":105.55,"c":15000},{"h":"Jayashree","d":"2026-03-02","u":147.9727730097662,"n":101.37,"c":15000},{"h":"Jayashree","d":"2026-04-01","u":156.8709475005229,"n":95.62,"c":15000},{"h":"Jayashree","d":"2026-05-04","u":142.32849416453175,"n":105.39,"c":15000},{"h":"Jayashree","d":"2026-06-01","u":142.95244448680072,"n":104.93,"c":15000},{"h":"Jayashree","d":"2026-07-01","u":137.27464079802326,"n":109.27,"c":15000},{"h":"Jayashree","d":"2026-08-03","u":127.55102040816327,"n":117.6,"c":15000},{"h":"Jayashree","d":"2026-08-17","u":41.514447027565595,"n":120.44,"c":5000},{"h":"Jayashree","d":"2026-09-01","u":129.41469489414695,"n":120.45,"c":15588},{"h":"Jayashree","d":"2026-09-23","u":37.413139161912426,"n":120.2786,"c":4500},{"h":"Jayashree","d":"2026-10-01","u":137.6946655242167,"n":113.207,"c":15588},{"h":"Jayashree","d":"2026-11-02","u":137.93432987966582,"n":113.0103,"c":15588},{"h":"Jayashree","d":"2026-11-16","u":81.53946510110893,"n":122.64,"c":10000},{"h":"Debrup","d":"2026-11-19","u":41.5189284794938,"n":120.427,"c":5000},{"h":"Jayashree","d":"2026-11-17","u":40.85301086690089,"n":122.39,"c":5000},{"h":"Jayashree","d":"2026-11-19","u":83.0378569589876,"n":120.427,"c":10000}],"nav":123.67,"amt":20000,"prev":123.67};
+const DATA={"lots":[{"h":"Debrup","d":"2024-08-01","u":17898.23,"n":112.69},{"h":"Jayashree","d":"2024-09-25","u":1978.3035199076746,"n":121.31},{"h":"Jayashree","d":"2024-09-26","u":817.9550102249489,"n":122.25},{"h":"Jayashree","d":"2024-09-26","u":1145.1370143149284,"n":122.25},{"h":"Jayashree","d":"2024-09-27","u":1963.252617801047,"n":122.24},{"h":"Jayashree","d":"2024-09-30","u":5826.837164130787,"n":123.56},{"h":"Jayashree","d":"2024-10-01","u":1972.4500698610996,"n":121.67},{"h":"Jayashree","d":"2024-10-03","u":3988.8307155322864,"n":120.33},{"h":"Jayashree","d":"2024-10-03","u":82.18541957754582,"n":121.67},{"h":"Jayashree","d":"2024-10-04","u":831.0063990692263,"n":120.33},{"h":"Jayashree","d":"2024-10-07","u":418.2491216329262,"n":119.54},{"h":"Jayashree","d":"2024-10-08","u":164.0203395390798,"n":121.93},{"h":"Jayashree","d":"2024-10-09","u":325.1076973095993,"n":123.03},{"h":"Jayashree","d":"2024-10-09","u":162.55384865479965,"n":123.03}],"swp":[{"h":"Debrup","d":"2026-01-09","u":88.30801836806782,"n":113.24,"c":10000},{"h":"Debrup","d":"2026-02-02","u":94.74182851729039,"n":105.55,"c":10000},{"h":"Debrup","d":"2026-03-02","u":98.64851533984412,"n":101.37,"c":10000},{"h":"Debrup","d":"2026-04-01","u":104.58063166701527,"n":95.62,"c":10000},{"h":"Debrup","d":"2026-05-04","u":94.8856627763545,"n":105.39,"c":10000},{"h":"Debrup","d":"2026-06-01","u":95.30162965786714,"n":104.93,"c":10000},{"h":"Debrup","d":"2026-07-01","u":91.51642719868217,"n":109.27,"c":10000},{"h":"Debrup","d":"2026-08-03","u":85.03401360544218,"n":117.6,"c":10000},{"h":"Debrup","d":"2026-09-01","u":119.65130759651308,"n":120.45,"c":14412},{"h":"Debrup","d":"2026-09-23","u":34.087526791964656,"n":120.2786,"c":4100},{"h":"Debrup","d":"2026-10-01","u":127.30661531530737,"n":113.207,"c":14412},{"h":"Debrup","d":"2026-10-15","u":43.252146171493024,"n":115.6012,"c":5000},{"h":"Debrup","d":"2026-11-02","u":127.52819875710443,"n":113.0103,"c":14412},{"h":"Debrup","d":"2026-11-09","u":125.93527934124094,"n":119.1088,"c":15000},{"h":"Debrup","d":"2026-11-11","u":165.54920950252463,"n":120.81,"c":20000},{"h":"Debrup","d":"2026-11-12","u":161.7207083367025,"n":123.67,"c":20000},{"h":"Jayashree","d":"2026-01-19","u":134.21617752326412,"n":111.76,"c":15000},{"h":"Jayashree","d":"2026-02-02","u":142.11274277593557,"n":105.55,"c":15000},{"h":"Jayashree","d":"2026-03-02","u":147.9727730097662,"n":101.37,"c":15000},{"h":"Jayashree","d":"2026-04-01","u":156.8709475005229,"n":95.62,"c":15000},{"h":"Jayashree","d":"2026-05-04","u":142.32849416453175,"n":105.39,"c":15000},{"h":"Jayashree","d":"2026-06-01","u":142.95244448680072,"n":104.93,"c":15000},{"h":"Jayashree","d":"2026-07-01","u":137.27464079802326,"n":109.27,"c":15000},{"h":"Jayashree","d":"2026-08-03","u":127.55102040816327,"n":117.6,"c":15000},{"h":"Jayashree","d":"2026-08-17","u":41.514447027565595,"n":120.44,"c":5000},{"h":"Jayashree","d":"2026-09-01","u":129.41469489414695,"n":120.45,"c":15588},{"h":"Jayashree","d":"2026-09-23","u":37.413139161912426,"n":120.2786,"c":4500},{"h":"Jayashree","d":"2026-10-01","u":137.6946655242167,"n":113.207,"c":15588},{"h":"Jayashree","d":"2026-11-02","u":137.93432987966582,"n":113.0103,"c":15588},{"h":"Jayashree","d":"2026-11-16","u":81.53946510110893,"n":122.64,"c":10000},{"h":"Debrup","d":"2026-11-19","u":41.5189284794938,"n":120.427,"c":5000},{"h":"Jayashree","d":"2026-11-17","u":40.85301086690089,"n":122.39,"c":5000},{"h":"Jayashree","d":"2026-11-19","u":83.0378569589876,"n":120.427,"c":10000},{"h":"Debrup","d":"2026-11-30","u":95.86329482103903,"n":123.77,"c":11865},{"h":"Jayashree","d":"2026-11-30","u":106.12426274541488,"n":123.77,"c":13135}],"nav":123.67,"amt":20000,"prev":123.67};
 const $=s=>document.querySelector(s),KEY='swp-planner-v2',H=['Debrup','Jayashree'];
 let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!S||!Array.isArray(S.rec))S={rec:[]};
@@ -83,7 +92,7 @@ function pos(h,nav,day,c){
  const R0=sw.filter(x=>x.d<fy).reduce((a,x)=>a+x.u,0),proc=sw.filter(x=>x.d>=fy&&x.d<=day).reduce((a,x)=>a+x.c,0);
  let cost=0,fcost=0,inv=0;walk(h,R,P-R,(l,q)=>cost+=q*l.n);walk(h,R0,R-R0,(l,q)=>fcost+=q*l.n);lotsOf(h).forEach(l=>inv+=l.u*l.n);
  const rem=P-R,val=rem*nav,fyr=proc-fcost;
- return{h,rem,val,cost,pl:val-cost,inv,wd:sw.reduce((a,x)=>a+x.c,0),fyr,room:Math.max(0,c.ex-fyr),R};}
+ return{h,rem,val,cost,pl:val-cost,inv,wd:sw.reduce((a,x)=>a+x.c,0),fyr,fyw:proc,room:Math.max(0,c.ex-fyr),R};}
 function sell(p,amt,nav,day,c){
  let lt=0,st=0,ld=0;walk(p.h,p.R,amt/nav,(l,q)=>{const g=q*(nav-l.n),d=days(day,l.d);d>c.ltd?lt+=g:st+=g;if(d<=c.ld)ld+=q*nav*c.load});
  const tax=c.lt*(1+c.cess)*(Math.max(0,p.fyr+lt-c.ex)-Math.max(0,p.fyr-c.ex))+c.st*(1+c.cess)*Math.max(0,st);
@@ -125,11 +134,21 @@ function render(){
  $('#rst').onclick=()=>{if(confirm('Remove withdrawals recorded in this browser? Your spreadsheet data stays.')){S.rec=[];editId=null;save();render()}};
  $('#opts').innerHTML='<table><tr><th>Option</th><th>From Debrup</th><th>From Jayashree</th><th>Gain / (loss)</th><th>Tax + exit load</th><th>Combined value after</th></tr>'+
   O.map((o,i)=>`<tr${i===bi?' class="best"':''}><td>${o.n}${o.ok?'':' (not enough balance)'}</td><td>${inr(o.a)}</td><td>${inr(o.b)}</td><td${cl(o.gain)}>${inr(o.gain)}</td><td>${inr(o.cost)}</td><td>${inr(o.dv+o.jv)}</td></tr>`).join('')+'</table>';
+ const pc=v=>(isFinite(v)?v*100:0).toFixed(1)+'%',prow=(t,a,b,c3)=>`<tr><td>${t}</td><td>${pc(a)}</td><td>${pc(b)}</td><td>${pc(c3)}</td></tr>`;
  const row=(t,f,fm=inr)=>`<tr><td>${t}</td><td${cl(f(d))}>${fm(f(d))}</td><td${cl(f(j))}>${fm(f(j))}</td><td${cl(f(d)+f(j))}>${fm(f(d)+f(j))}</td></tr>`;
  $('#pos').innerHTML='<table><tr><th></th><th>Debrup</th><th>Jayashree</th><th>Combined</th></tr>'+
   row('Units remaining',p=>p.rem,un)+row('Current fund value',p=>p.val)+row('Expected daily return (vs last day NAV)',p=>p.rem*(nav-prev))+row('Cost of remaining units (FIFO)',p=>p.cost)+row('Expected profit / (loss) today',p=>p.pl)+
   `<tr><td>Expected profit / (loss) %</td><td${cl(d.pl)}>${(d.pl/d.cost*100).toFixed(1)}%</td><td${cl(j.pl)}>${(j.pl/j.cost*100).toFixed(1)}%</td><td${cl(d.pl+j.pl)}>${((d.pl+j.pl)/(d.cost+j.cost)*100).toFixed(1)}%</td></tr>`+
-  row('Total invested',p=>p.inv)+row('Withdrawn so far (SWP)',p=>p.wd)+row('Overall gain incl. withdrawals',p=>p.val+p.wd-p.inv)+row('Realised gain / (loss) this FY',p=>p.fyr)+row('Tax-free gain room left this FY',p=>p.room)+'</table>';
+  row('Total invested',p=>p.inv)+row('Withdrawn so far (SWP)',p=>p.wd)+row('Withdrawn this FY (since 1 Apr)',p=>p.fyw)+
+  prow('Withdrawn this FY, % of total invested',d.fyw/d.inv,j.fyw/j.inv,(d.fyw+j.fyw)/(d.inv+j.inv))+prow('Total withdrawn, % of total invested',d.wd/d.inv,j.wd/j.inv,(d.wd+j.wd)/(d.inv+j.inv))+
+  prow('Share of this FY withdrawals',d.fyw/((d.fyw+j.fyw)||1),j.fyw/((d.fyw+j.fyw)||1),(d.fyw+j.fyw)?1:0)+row('Overall gain incl. withdrawals',p=>p.val+p.wd-p.inv)+row('Realised gain / (loss) this FY',p=>p.fyr)+row('Tax-free gain room left this FY',p=>p.room)+'</table>';
+ {const sw=+$('#pswp').value||0,ds=Math.min(Math.max(+$('#pds').value||0,0),100)/100,rs=['#pr1','#pr2','#pr3'].map(s=>+$(s).value||0);
+  const sim=r=>{const m=Math.pow(1+r/100,1/12)-1;let a=d.val,b=j.val,wt=0;const o=[[a,b,0]];for(let y=1;y<=10;y++){for(let k=0;k<12;k++){const wa=Math.min(sw*ds,a),wb=Math.min(sw*(1-ds),b);a=(a-wa)*(1+m);b=(b-wb)*(1+m);wt+=wa+wb}o.push([a,b,wt])}return o};
+  const R=rs.map(sim),z=v=>v<1?' class="neg"':'';
+  let t='<table><tr><th rowspan="2">Year</th>'+rs.map(r=>`<th colspan="3">If return is ${r}% a year</th>`).join('')+'</tr><tr>'+rs.map(()=>'<th>Debrup</th><th>Jayashree</th><th>Combined</th>').join('')+'</tr>';
+  for(let y=0;y<=10;y++)t+=`<tr><td>${y?'End of year '+y:'Today'}</td>`+R.map(o=>`<td${z(o[y][0])}>${inr(o[y][0])}</td><td${z(o[y][1])}>${inr(o[y][1])}</td><td${z(o[y][0]+o[y][1])}><b>${inr(o[y][0]+o[y][1])}</b></td>`).join('')+'</tr>';
+  t+='<tr><td>Total withdrawn in 10 years</td>'+R.map(o=>`<td colspan="3" style="text-align:center">${inr(o[10][2])}</td>`).join('')+'</tr></table>';
+  $('#proj').innerHTML=t}
  const lv=prev>0?prev:nav,rem={};H.forEach(k=>rem[k]=lotsOf(k).reduce((a,l)=>a+l.u,0));
  const fd=t=>new Date(t+'T00:00:00').toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'});
  const rows=allSwp().map((x,i)=>({...x,i})).sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:a.i-b.i).map(x=>{rem[x.h]-=x.u;return{...x,left:rem[x.h],bal:rem[x.h]*x.n}}).reverse();
@@ -144,7 +163,8 @@ function render(){
  const nEd=Object.keys(S.ed).length;
  $('#hist').innerHTML=`<div class="facts" style="margin:0 0 14px"><div><b>${inr((d.rem+j.rem)*lv)}</b><span>latest fund value at last day NAV ₹${lv}</span></div>
  <div><b>${inr(d.rem*lv)}</b><span>Debrup latest value</span></div><div><b>${inr(j.rem*lv)}</b><span>Jayashree latest value</span></div>
- <div><b>${inr(d.wd+j.wd)}</b><span>total withdrawn so far (${rows.length} withdrawals)</span></div></div>
+ <div><b>${inr(d.wd+j.wd)}</b><span>total withdrawn so far (${rows.length} withdrawals)</span></div>
+ <div><b>${inr(d.fyw+j.fyw)}</b><span>withdrawn this financial year</span></div></div>
  <div class="wrap"><table><tr><th>Date</th><th>Holder</th><th>Amount</th><th>NAV</th><th>Units</th><th>Units left</th><th>Value after</th><th></th></tr>${body}</table></div>`+
  (nEd?`<button class="ghost" data-a="undo">Undo all edits and deletions to spreadsheet rows</button>`:'');
 }
